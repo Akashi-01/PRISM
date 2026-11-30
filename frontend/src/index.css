@@ -1,1 +1,359 @@
 @import "tailwindcss";
+
+/* ─── PRISM Design System: Refined Dark Theme with Prism Refraction ─── */
+
+@theme {
+  /* Surfaces - Softer charcoal & deep navy tones with atmospheric depth */
+  --color-surface-base: #0c101d;
+  --color-surface-card: #141b2e;
+  --color-surface-raised: #182239;
+  --color-surface-overlay: #1e2a47;
+  --color-surface-hover: #253355;
+
+  /* Borders - Multi-tier translucency for crisp edge definition */
+  --color-border-default: rgba(255, 255, 255, 0.12);
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-border-bright: rgba(255, 255, 255, 0.22);
+  --color-border-focus: rgba(167, 139, 250, 0.7);
+
+  /* High contrast, ultra-readable typography */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-dim: #64748b;
+  --color-text-inverse: #0f172a;
+
+  /* Accent - Prism spectrum */
+  --color-prism-300: #c4b5fd;
+  --color-prism-400: #a78bfa;
+  --color-prism-500: #8b5cf6;
+  --color-prism-600: #7c3aed;
+  --color-prism-blue: #38bdf8;
+  --color-prism-cyan: #22d3ee;
+  --color-prism-indigo: #6366f1;
+
+  /* Semantic - luminous indicators */
+  --color-success: #34d399;
+  --color-success-muted: rgba(52, 211, 153, 0.16);
+  --color-danger: #f87171;
+  --color-danger-muted: rgba(248, 113, 113, 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-muted: rgba(251, 191, 36, 0.16);
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  /* Shadows */
+  --shadow-glow: 0 0 25px rgba(139, 92, 246, 0.25);
+  --shadow-glow-cyan: 0 0 25px rgba(34, 211, 238, 0.2);
+  --shadow-card: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 24px 60px -15px rgba(0, 0, 0, 0.6);
+}
+
+/* ─── Global resets ─── */
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-surface-base);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ─── Ambient Prism Refraction Canvas ─── */
+.prism-background {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--color-surface-base);
+}
+
+.prism-background::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 550px;
+  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.16) 0%, rgba(99, 102, 241, 0.08) 45%, transparent 70%);
+  filter: blur(80px);
+}
+
+.prism-background::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  right: -5%;
+  width: 700px;
+  height: 600px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.12) 0%, rgba(139, 92, 246, 0.05) 50%, transparent 75%);
+  filter: blur(90px);
+}
+
+.prism-refraction-secondary {
+  position: fixed;
+  bottom: -10%;
+  left: -5%;
+  width: 650px;
+  height: 550px;
+  background: radial-gradient(ellipse at center, rgba(236, 72, 153, 0.09) 0%, rgba(124, 58, 237, 0.05) 50%, transparent 70%);
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Subtle grid mesh overlay for SaaS structure */
+.prism-grid-overlay {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+/* ─── Custom scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ─── Glass Cards: Luminous & Elevated ─── */
+.glass {
+  background: linear-gradient(150deg, rgba(26, 35, 58, 0.75) 0%, rgba(18, 25, 43, 0.85) 100%);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: 
+    var(--shadow-card),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  position: relative;
+}
+
+.glass-subtle {
+  background: linear-gradient(150deg, rgba(24, 33, 54, 0.6) 0%, rgba(16, 22, 38, 0.7) 100%);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Hero card with prism refraction edge highlight */
+.glass-hero {
+  background: linear-gradient(135deg, rgba(32, 43, 71, 0.8) 0%, rgba(20, 28, 48, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-2xl);
+  box-shadow: 
+    0 20px 50px -10px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    rgba(167, 139, 250, 0.7) 25%, 
+    rgba(56, 189, 248, 0.8) 50%, 
+    rgba(52, 211, 153, 0.7) 75%, 
+    transparent 100%
+  );
+}
+
+/* ─── Prism Spectrum Line & Refraction Line ─── */
+.prism-line {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, 
+    #ec4899 0%, 
+    #a855f7 20%, 
+    #6366f1 40%, 
+    #38bdf8 60%, 
+    #34d399 80%, 
+    #fbbf24 100%
+  );
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
+}
+
+/* ─── Prism Text Gradients ─── */
+.prism-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 40%, #c4b5fd 75%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.prism-gradient-vibrant {
+  background: linear-gradient(135deg, #a78bfa 0%, #818cf8 40%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Premium SaaS Button ─── */
+.btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 4px 15px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #8b5cf6 0%, #38bdf8 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 6px 20px rgba(139, 92, 246, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.btn-primary:hover::before {
+  opacity: 0.3;
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn-primary > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Input styling: crisp, modern, luminous ─── */
+.input-dark {
+  background: rgba(18, 25, 43, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  color: #ffffff;
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+.input-dark:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.input-dark:focus {
+  border-color: var(--color-border-focus);
+  background: rgba(22, 31, 54, 0.95);
+  box-shadow: 
+    0 0 0 3px rgba(139, 92, 246, 0.25),
+    inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.input-dark:disabled {
+  opacity: 0.5;
+  background: rgba(15, 21, 37, 0.6);
+}
+.input-dark::placeholder {
+  color: #64748b;
+}
+
+/* ─── Interactive Chip / Pill ─── */
+.prism-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-secondary);
+  border-radius: 9999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.prism-chip:hover {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(167, 139, 250, 0.4);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.prism-chip-active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.4) 0%, rgba(99, 102, 241, 0.4) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.6);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 
+    0 0 15px rgba(139, 92, 246, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ─── Smooth animations ─── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ─── Recharts Overrides for High Contrast ─── */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.08) !important;
+}
+
+.recharts-text {
+  fill: #94a3b8 !important;
+  font-size: 11px !important;
+}
+
+.recharts-legend-item-text {
+  color: #cbd5e1 !important;
+}

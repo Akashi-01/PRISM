@@ -10,21 +10,29 @@ import Register from './pages/Register'
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <main className="max-w-5xl mx-auto px-4 py-8">
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+    <div className="relative min-h-screen text-text-primary selection:bg-prism-500/30 selection:text-white">
+      {/* Ambient Prism Refraction Layer */}
+      <div className="prism-background" aria-hidden="true" />
+      <div className="prism-refraction-secondary" aria-hidden="true" />
+      <div className="prism-grid-overlay" aria-hidden="true" />
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<PromptInput />} />
-            <Route path="/results/:id" element={<Results />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/evaluation" element={<Evaluation />} />
-          </Route>
-        </Routes>
-      </main>
+      {/* Main app content with elevated z-index */}
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Navbar />
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<PromptInput />} />
+              <Route path="/results/:id" element={<Results />} />
+              <Route path="/history" element={<History />} />
+              <Route path="/evaluation" element={<Evaluation />} />
+            </Route>
+          </Routes>
+        </main>
+      </div>
     </div>
   )
 }

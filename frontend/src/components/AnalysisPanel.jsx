@@ -1,4 +1,5 @@
 import Section from './Section'
+import { Target, CheckCircle2, AlertOctagon } from 'lucide-react'
 
 function parse(analysis) {
     if (typeof analysis === 'string') {
@@ -7,7 +8,6 @@ function parse(analysis) {
     return analysis ?? {}
 }
 
-// Turn any value into displayable text
 function toText(v) {
     if (v == null) return ''
     if (typeof v === 'string' || typeof v === 'number') return String(v)
@@ -18,20 +18,15 @@ function toText(v) {
     return String(v)
 }
 
-// Accept camelCase or snake_case keys
 const pick = (a, ...keys) => keys.map((k) => a[k]).find((v) => v !== undefined)
 
-// Convert the staged-pipeline shape into the shape this panel renders.
-// Old runs (already arrays) pass through unchanged.
 function normalizeAnalysis(a) {
     const out = { ...a }
 
-    // intent: show the goal as the summary text next to the category badge
     if (a.intent && !a.intent.summary && a.intent.primaryGoal) {
         out.intent = { ...a.intent, summary: a.intent.primaryGoal }
     }
 
-    // requirements: { explicit: [], implicit: [] } -> [{ type, text }]
     if (a.requirements && !Array.isArray(a.requirements)) {
         out.requirements = [
             ...(a.requirements.explicit ?? []).map((text) => ({ type: 'explicit', text })),
@@ -39,7 +34,6 @@ function normalizeAnalysis(a) {
         ]
     }
 
-    // missing info: { items: [{ question, importance }] } -> [{ item, why }]
     if (a.missingInfo && !Array.isArray(a.missingInfo) && Array.isArray(a.missingInfo.items)) {
         out.missingInfo = a.missingInfo.items.map((m) => ({
             item: m.question,
@@ -47,7 +41,6 @@ function normalizeAnalysis(a) {
         }))
     }
 
-    // redundancy: { items: [{ text, reason }] } -> array under redundancyFlags
     if (a.redundancy && !Array.isArray(a.redundancy) && Array.isArray(a.redundancy.items)) {
         out.redundancyFlags = a.redundancy.items
     }
@@ -60,67 +53,82 @@ export default function AnalysisPanel({ analysis }) {
     const intent = pick(a, 'intent') ?? {}
     const requirements = Array.isArray(pick(a, 'requirements')) ? pick(a, 'requirements') : []
     const redundancy = Array.isArray(pick(a, 'redundancyFlags', 'redundancy_flags', 'redundancies'))
-    ? pick(a, 'redundancyFlags', 'redundancy_flags', 'redundancies')
-    : []
+        ? pick(a, 'redundancyFlags', 'redundancy_flags', 'redundancies')
+        : []
 
     return (
-        <Section title="Analysis">
-            <div className="space-y-5">
-                <Block title="Intent">
-                    <div className="flex flex-wrap items-center gap-2">
+        <Section title="Analysis breakdown">
+            <div className="grid gap-5 md:grid-cols-3">
+                {/* Intent Card */}
+                <div className="rounded-xl border border-white/12 bg-surface-card/90 p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div className="flex items-center gap-2 mb-3">
+                            <Target size={16} className="text-violet-400" />
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                                Intent
+                            </h3>
+                        </div>
                         {intent.category && (
-                            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                            <span className="inline-block rounded-full border border-violet-400/40 bg-violet-500/20 px-3 py-0.5 text-xs font-semibold text-violet-200 mb-2.5">
                                 {intent.category}
                             </span>
                         )}
-                        <p className="text-gray-800">{toText(intent.summary ?? intent) || 'Not detected'}</p>
+                        <p className="text-sm text-slate-100 leading-relaxed">
+                            {toText(intent.summary ?? intent) || 'Not detected'}
+                        </p>
                     </div>
-                </Block>
+                </div>
 
-                <Block title="Requirements">
+                {/* Requirements Card */}
+                <div className="rounded-xl border border-white/12 bg-surface-card/90 p-5 flex flex-col shadow-sm">
+                    <div className="flex items-center gap-2 mb-3">
+                        <CheckCircle2 size={16} className="text-emerald-400" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Requirements
+                        </h3>
+                    </div>
                     {requirements.length === 0 ? (
-                        <p className="text-sm text-gray-400">None extracted</p>
+                        <p className="text-sm text-slate-400">None extracted</p>
                     ) : (
-                        <ul className="space-y-2">
+                        <ul className="space-y-2 overflow-y-auto max-h-56 pr-1">
                             {requirements.map((r, i) => (
-                                <li key={i} className="flex items-start gap-2 text-gray-800">
-                                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${
-                                        r.type === 'explicit' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                                <li key={i} className="flex items-start gap-2.5 text-sm text-slate-200">
+                                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                        r.type === 'explicit'
+                                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                            : 'bg-white/10 text-slate-300 border border-white/10'
                                     }`}>
                                         {r.type ?? 'req'}
                                     </span>
-                                    <span>{toText(r.text ?? r)}</span>
+                                    <span className="leading-tight text-xs sm:text-sm">{toText(r.text ?? r)}</span>
                                 </li>
                             ))}
                         </ul>
                     )}
-                </Block>
+                </div>
 
-
-                <Block title="Redundancy flags">
+                {/* Redundancy Flags Card */}
+                <div className="rounded-xl border border-white/12 bg-surface-card/90 p-5 flex flex-col shadow-sm">
+                    <div className="flex items-center gap-2 mb-3">
+                        <AlertOctagon size={16} className="text-rose-400" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                            Redundancy flags
+                        </h3>
+                    </div>
                     {redundancy.length === 0 ? (
-                        <p className="text-sm text-gray-400">None found</p>
+                        <p className="text-sm text-slate-400">None found</p>
                     ) : (
-                        <ul className="space-y-2">
+                        <ul className="space-y-2.5 overflow-y-auto max-h-56 pr-1">
                             {redundancy.map((r, i) => (
-                                <li key={i} className="rounded border-l-4 border-rose-300 bg-rose-50 px-3 py-2">
-                                    <p className="font-medium text-gray-900">"{toText(r.text ?? r)}"</p>
-                                    {r.reason && <p className="text-sm text-gray-600">{toText(r.reason)}</p>}
+                                <li key={i} className="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs">
+                                    <p className="font-semibold text-rose-300 line-through">"{toText(r.text ?? r)}"</p>
+                                    {r.reason && <p className="mt-1 text-slate-300">{toText(r.reason)}</p>}
                                 </li>
                             ))}
                         </ul>
                     )}
-                </Block>
+                </div>
             </div>
         </Section>
-    )
-}
-
-function Block({ title, children }) {
-    return (
-        <div>
-            <h3 className="mb-1 text-sm font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
-            {children}
-        </div>
     )
 }

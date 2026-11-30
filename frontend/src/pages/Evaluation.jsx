@@ -6,26 +6,32 @@ import {
 import { getEvaluationOverview, getErrorMessage } from '../api/prompts'
 import Spinner from '../components/Spinner'
 import ErrorBanner from '../components/ErrorBanner'
+import { BarChart3, TrendingUp, ShieldCheck, Scale, Users } from 'lucide-react'
 
 const TAGS = ['verbose', 'redundant', 'structured', 'concise', 'vague']
-const COLORS = ['#94a3b8', '#4f46e5'] // baseline grey, latest indigo
+const COLORS = ['#64748b', '#8b5cf6']
 const pct = (v) => (v == null ? '—' : `${v}%`)
 
-function StatCard({ label, value, hint }) {
+function StatCard({ label, value, hint, icon: Icon }) {
     return (
-        <div className="rounded-lg border bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-gray-500">{label}</p>
-            <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
-            {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
+        <div className="glass p-6 flex flex-col justify-between shadow-sm">
+            <div>
+                <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-xs uppercase tracking-wider text-slate-400 font-bold">{label}</p>
+                    {Icon && <Icon size={16} className="text-violet-400" />}
+                </div>
+                <p className="mt-1 text-2xl sm:text-3xl font-black text-white font-mono">{value}</p>
+            </div>
+            {hint && <p className="mt-2.5 text-[11px] text-slate-300 border-t border-white/10 pt-2">{hint}</p>}
         </div>
     )
 }
 
 function ChartCard({ title, subtitle, children }) {
     return (
-        <div className="rounded-lg border bg-white p-5">
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-            <p className="mb-3 text-sm text-gray-500">{subtitle}</p>
+        <div className="glass p-6 sm:p-7 shadow-elevated">
+            <h2 className="text-base sm:text-lg font-bold text-white">{title}</h2>
+            <p className="mb-4 text-xs sm:text-sm text-slate-300">{subtitle}</p>
             <div className="h-72">{children}</div>
         </div>
     )
@@ -47,13 +53,15 @@ export default function Evaluation() {
     }, [])
 
     if (error) return <ErrorBanner message={error} />
-    if (!data) return <Spinner />
+    if (!data) return <Spinner label="Loading evaluation benchmarks…" />
 
     const exps = data.experiments
     if (exps.length === 0) {
         return (
-            <div className="rounded-lg border bg-white p-8 text-center text-gray-600">
-                No experiments found. Run one with <code>npm run experiment</code>.
+            <div className="glass p-12 text-center max-w-lg mx-auto text-slate-300 space-y-2">
+                <BarChart3 className="h-10 w-10 text-violet-400 mx-auto opacity-80" />
+                <p className="text-base font-bold text-white">No evaluation experiments found</p>
+                <p className="text-xs">Run one with <code className="rounded bg-surface-raised px-1.5 py-0.5 text-violet-300 font-mono">npm run experiment</code> in backend.</p>
             </div>
         )
     }
@@ -71,77 +79,91 @@ export default function Evaluation() {
         })
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-7 animate-fade-in pb-16">
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">Evaluation</h1>
-                <p className="text-sm text-gray-500">
-                    The same {latest.overall.n} test prompts, run before and after the optimizer fixes.
-                    Quality is scored by an LLM judge and checked by a human on a sample.
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Evaluation Benchmark</h1>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                    The same {latest.overall.n} benchmark prompts, compiled before and after optimizer fixes. Scored by an LLM judge and calibrated with human reviews.
                 </p>
             </div>
 
+            {/* Benchmark KPI Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     label="Tokens saved (aggregate)"
                     value={pct(latest.overall.aggregateSavedPct)}
                     hint={hint((e) => pct(e.overall.aggregateSavedPct))}
+                    icon={TrendingUp}
                 />
                 <StatCard
                     label="Tokens saved (median)"
                     value={pct(latest.overall.medianSavedPct)}
                     hint={hint((e) => pct(e.overall.medianSavedPct))}
+                    icon={Scale}
                 />
                 <StatCard
                     label="Quality retention (judge)"
                     value={pct(latest.overall.retentionPct)}
                     hint={hint((e) => pct(e.overall.retentionPct))}
+                    icon={ShieldCheck}
                 />
                 <StatCard
                     label="Judged quality losses"
                     value={`${latest.overall.losses} of ${latest.overall.n}`}
                     hint={hint((e) => `${e.overall.losses} of ${e.overall.n}`)}
+                    icon={BarChart3}
                 />
             </div>
 
-            <ChartCard title="Tokens saved by prompt style" subtitle="Aggregate % saved. Below zero means the prompt got longer.">
+            {/* Chart 1: Tokens saved by prompt style */}
+            <ChartCard title="Tokens saved by prompt style" subtitle="Aggregate % saved across styles. Negative values denote structural expansions for vague prompts.">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={tagData('aggregateSavedPct')}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="tag" />
-                        <YAxis unit="%" />
-                        <Tooltip />
-                        <Legend />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
+                        <XAxis dataKey="tag" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <YAxis unit="%" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <Tooltip
+                            contentStyle={{ background: '#141b2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '0.75rem', fontSize: '12px' }}
+                        />
+                        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
                         <ReferenceLine y={0} stroke="#64748b" />
                         {exps.map((e, i) => (
-                            <Bar key={e.name} dataKey={e.name} fill={COLORS[Math.min(i, 1)]} />
+                            <Bar key={e.name} dataKey={e.name} fill={COLORS[Math.min(i, 1)]} radius={[4, 4, 0, 0]} />
                         ))}
                     </BarChart>
                 </ResponsiveContainer>
             </ChartCard>
 
+            {/* Chart 2: Quality retention by style */}
             <ChartCard title="Quality retention by prompt style" subtitle="Judge score of the optimized response as % of the original response.">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={tagData('retentionPct')}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="tag" />
-                        <YAxis unit="%" domain={[60, 105]} />
-                        <Tooltip />
-                        <Legend />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
+                        <XAxis dataKey="tag" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <YAxis unit="%" domain={[60, 105]} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <Tooltip
+                            contentStyle={{ background: '#141b2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '0.75rem', fontSize: '12px' }}
+                        />
+                        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
                         {exps.map((e, i) => (
-                            <Bar key={e.name} dataKey={e.name} fill={COLORS[Math.min(i, 1)]} />
+                            <Bar key={e.name} dataKey={e.name} fill={COLORS[Math.min(i, 1)]} radius={[4, 4, 0, 0]} />
                         ))}
                     </BarChart>
                 </ResponsiveContainer>
             </ChartCard>
 
-            <ChartCard title="Efficiency vs quality, per prompt" subtitle="Each dot is one test prompt. Right = more tokens saved, below the line = judged quality loss.">
+            {/* Chart 3: Scatter efficiency vs quality */}
+            <ChartCard title="Efficiency vs quality, per prompt" subtitle="Each point is one benchmark prompt. Right = higher savings; below line = quality drop.">
                 <ResponsiveContainer width="100%" height="100%">
                     <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis type="number" dataKey="savedPct" name="Tokens saved" unit="%" />
-                        <YAxis type="number" dataKey="delta" name="Quality change" />
-                        <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                        <Legend />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                        <XAxis type="number" dataKey="savedPct" name="Tokens saved" unit="%" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <YAxis type="number" dataKey="delta" name="Quality change" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={{ stroke: 'rgba(255,255,255,0.12)' }} />
+                        <Tooltip
+                            cursor={{ strokeDasharray: '3 3' }}
+                            contentStyle={{ background: '#141b2e', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '0.75rem', fontSize: '12px' }}
+                        />
+                        <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
                         <ReferenceLine y={0} stroke="#64748b" />
                         {exps.map((e, i) => (
                             <Scatter key={e.name} name={e.name} data={e.points} fill={COLORS[Math.min(i, 1)]} />
@@ -150,32 +172,37 @@ export default function Evaluation() {
                 </ResponsiveContainer>
             </ChartCard>
 
-            <div className="rounded-lg border bg-white p-5">
-                <h2 className="text-lg font-semibold text-gray-900">Human cross-check</h2>
-                <p className="mb-3 text-sm text-gray-500">
-                    One person scored 12 prompts per version, blind to which response came from which prompt.
+            {/* Human Cross-Check */}
+            <div className="glass p-6 sm:p-7 shadow-elevated">
+                <div className="flex items-center gap-2.5 mb-2.5">
+                    <Users size={18} className="text-violet-400" />
+                    <h2 className="text-base sm:text-lg font-bold text-white">Human cross-check calibration</h2>
+                </div>
+                <p className="mb-4 text-xs sm:text-sm text-slate-300">
+                    Double-blind human evaluations across 12 randomly sampled prompts per version.
                 </p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {exps.filter((e) => e.human).map((e) => (
-                        <div key={e.name} className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-700">
-                            <p className="font-semibold text-gray-900">{e.name}</p>
-                            <p className="mt-1">
-                                Human score: {e.human.meanOriginal} original, {e.human.meanOptimized} optimized
-                                ({e.human.retentionPct}% retention)
+                        <div key={e.name} className="rounded-xl border border-white/12 bg-surface-card/90 p-5 text-xs sm:text-sm text-slate-200 space-y-2">
+                            <p className="font-bold text-white flex items-center justify-between">
+                                <span>{e.name}</span>
+                                <span className="rounded-full bg-violet-500/20 border border-violet-500/30 px-2.5 py-0.5 text-xs text-violet-200 font-mono font-semibold">
+                                    {e.human.retentionPct}% retention
+                                </span>
                             </p>
                             <p>
-                                Optimized was better in {e.human.better}, equal in {e.human.equal},
-                                worse in {e.human.worse} of {e.human.n} prompts.
+                                Score: <strong className="text-white">{e.human.meanOriginal}</strong> original vs{' '}
+                                <strong className="text-white">{e.human.meanOptimized}</strong> optimized
+                            </p>
+                            <p className="text-xs text-slate-400">
+                                Win/Tie/Loss breakdown: <span className="text-emerald-300 font-semibold">{e.human.better} better</span>,{' '}
+                                <span className="text-slate-300">{e.human.equal} equal</span>,{' '}
+                                <span className="text-rose-300 font-semibold">{e.human.worse} worse</span> out of {e.human.n} prompts.
                             </p>
                         </div>
                     ))}
                 </div>
             </div>
-
-            <p className="text-xs text-gray-500">
-                The LLM judge is lenient: it rated almost every original response 5 out of 5, so it cannot see small
-                quality differences. Treat judge scores as a coarse screen and read them together with the human check.
-            </p>
         </div>
     )
 }

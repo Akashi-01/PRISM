@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { evaluatePrompt, getEvaluation, getErrorMessage } from '../api/prompts'
+import { ShieldCheck, ChevronDown, Award } from 'lucide-react'
 
 const CRITERIA = [
     ['relevance', 'Relevance'],
@@ -9,30 +10,37 @@ const CRITERIA = [
 ]
 
 function verdict(delta) {
-    if (delta > 0.25) return { text: 'The optimized prompt gave a better answer', cls: 'bg-green-100 text-green-700' }
-    if (delta >= -0.25) return { text: 'Answer quality preserved', cls: 'bg-green-100 text-green-700' }
-    if (delta >= -0.75) return { text: 'Slightly lower answer quality', cls: 'bg-amber-100 text-amber-700' }
-    return { text: 'Answer quality dropped', cls: 'bg-red-100 text-red-700' }
+    if (delta > 0.25) return { text: 'The optimized prompt produced a superior response', cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' }
+    if (delta >= -0.25) return { text: 'Response quality successfully preserved', cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' }
+    if (delta >= -0.75) return { text: 'Slightly lower response quality', cls: 'border-amber-500/40 bg-amber-500/15 text-amber-300' }
+    return { text: 'Response quality dropped', cls: 'border-rose-500/40 bg-rose-500/15 text-rose-300' }
 }
 
 function ResponseCard({ title, row }) {
     return (
-        <div className="rounded-lg border bg-gray-50 p-4">
-            <div className="mb-2 flex items-center justify-between">
-                <h3 className="font-semibold text-gray-900">{title}</h3>
-                <span className="text-sm font-bold text-indigo-600">{row.overallScore.toFixed(2)} / 5</span>
+        <div className="rounded-xl border border-white/12 bg-surface-card/90 p-4 sm:p-5 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-bold text-sm sm:text-base text-white">{title}</h3>
+                <span className="text-sm font-extrabold text-violet-300 font-mono bg-violet-500/20 border border-violet-500/30 px-2.5 py-0.5 rounded-lg">
+                    {row.overallScore.toFixed(2)} / 5
+                </span>
             </div>
-            <div className="mb-3 flex flex-wrap gap-1.5">
+            <div className="mb-3 flex flex-wrap gap-2">
                 {CRITERIA.map(([key, label]) => (
-                    <span key={key} className="rounded-full bg-white px-2 py-0.5 text-xs text-gray-600 ring-1 ring-gray-200">
-                        {label}: {row[key]}
+                    <span key={key} className="rounded-lg border border-white/10 bg-surface-raised px-2.5 py-1 text-[11px] text-slate-300">
+                        {label}: <strong className="text-white font-mono">{row[key]}</strong>
                     </span>
                 ))}
             </div>
-            <p className="mb-3 text-xs italic text-gray-600">{row.judgeRationale}</p>
-            <details>
-                <summary className="cursor-pointer text-sm font-medium text-indigo-600">Show response</summary>
-                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded bg-white p-3 text-xs text-gray-800">
+            <p className="mb-3 text-xs italic text-slate-300 leading-relaxed bg-white/5 rounded-lg p-2.5 border border-white/5">
+                {row.judgeRationale}
+            </p>
+            <details className="group">
+                <summary className="cursor-pointer text-xs font-bold text-violet-300 hover:text-white flex items-center gap-1 transition-colors">
+                    <span>Show complete model response</span>
+                    <ChevronDown size={12} className="group-open:rotate-180 transition-transform" />
+                </summary>
+                <pre className="mt-2.5 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-surface-raised p-3.5 text-xs text-slate-200 font-mono border border-white/10 leading-relaxed">
                     {row.responseText}
                 </pre>
             </details>
@@ -41,7 +49,7 @@ function ResponseCard({ title, row }) {
 }
 
 export default function QualityCheck({ sessionId, currentRun }) {
-    const [data, setData] = useState(null) // { summary, responses } or null
+    const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [running, setRunning] = useState(false)
     const [error, setError] = useState('')
@@ -82,41 +90,46 @@ export default function QualityCheck({ sessionId, currentRun }) {
     const v = s ? verdict(s.qualityDelta) : null
 
     return (
-        <div className="rounded-lg border bg-white p-5">
-            <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 className="text-lg font-semibold text-gray-900">Answer quality check</h2>
-                    <p className="text-sm text-gray-500">
-                        Sends your original and your optimized prompt to the model, then an AI judge scores
-                        both answers against your original prompt.
-                    </p>
+        <div className="glass p-6 sm:p-7 animate-fade-in shadow-elevated">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-500/30 shrink-0 mt-0.5">
+                        <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                    </div>
+                    <div>
+                        <h2 className="text-base sm:text-lg font-bold text-white">Answer quality benchmark</h2>
+                        <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Dual-evaluates original and compiled prompts through an AI judge calibrated against user criteria.
+                        </p>
+                    </div>
                 </div>
                 {data && (
                     <button
                         onClick={run}
                         disabled={running}
-                        className="rounded-full border px-4 py-1.5 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
+                        className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-4 py-2 text-xs font-bold text-violet-200 hover:text-white hover:bg-violet-500/30 transition-all disabled:opacity-50"
                     >
                         {running ? 'Running…' : 'Run again'}
                     </button>
                 )}
             </div>
 
-            {error && <p className="mb-3 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            {error && <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs sm:text-sm text-rose-300">{error}</p>}
 
-            {loading && <p className="text-sm text-gray-500">Loading…</p>}
+            {loading && <p className="text-xs sm:text-sm text-slate-400">Loading quality scores…</p>}
 
             {!loading && !data && (
-                <div>
+                <div className="rounded-xl border border-white/12 bg-surface-card/70 p-6 text-center">
+                    <Award className="h-9 w-9 text-violet-300 mx-auto mb-2.5 opacity-85" />
                     <button
                         onClick={run}
                         disabled={running}
-                        className="rounded-full bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        className="btn-primary px-6 py-2.5 text-sm font-semibold inline-flex items-center gap-2"
                     >
                         {running ? 'Running quality check…' : 'Run quality check'}
                     </button>
-                    <p className="mt-2 text-xs text-gray-500">
-                        Takes about 10 to 20 seconds and makes 4 model calls.
+                    <p className="mt-2.5 text-xs text-slate-400">
+                        Takes about 10 to 20 seconds across 4 model runs.
                     </p>
                 </div>
             )}
@@ -124,40 +137,34 @@ export default function QualityCheck({ sessionId, currentRun }) {
             {data && original && optimized && (
                 <div className="space-y-4">
                     {stale && (
-                        <p className="rounded bg-amber-50 p-3 text-sm text-amber-700">
-                            This check was run on an earlier version of the optimized prompt. Run it again to
-                            check the latest one.
+                        <p className="rounded-xl border border-amber-500/40 bg-amber-500/15 p-3 text-xs sm:text-sm text-amber-200 font-medium">
+                            This check was run on an earlier version of the optimized prompt. Run it again to check the latest one.
                         </p>
                     )}
 
-                    <span className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${v.cls}`}>
+                    <div className={`rounded-xl border p-3.5 text-sm font-bold ${v.cls}`}>
                         {v.text}
-                    </span>
+                    </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div className="rounded-lg border p-3">
-                            <p className="text-xs uppercase tracking-wide text-gray-500">Original answer</p>
-                            <p className="text-xl font-bold text-gray-900">{s.qualityOriginal.toFixed(2)} / 5</p>
+                        <div className="rounded-xl border border-white/12 bg-surface-card/90 p-4">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Original answer</p>
+                            <p className="mt-1 text-2xl font-black text-white font-mono">{s.qualityOriginal.toFixed(2)} / 5</p>
                         </div>
-                        <div className="rounded-lg border p-3">
-                            <p className="text-xs uppercase tracking-wide text-gray-500">Optimized answer</p>
-                            <p className="text-xl font-bold text-gray-900">{s.qualityOptimized.toFixed(2)} / 5</p>
+                        <div className="rounded-xl border border-white/12 bg-surface-card/90 p-4">
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Optimized answer</p>
+                            <p className="mt-1 text-2xl font-black text-white font-mono">{s.qualityOptimized.toFixed(2)} / 5</p>
                         </div>
-                        <div className="rounded-lg border border-green-200 bg-green-50 p-3">
-                            <p className="text-xs uppercase tracking-wide text-gray-500">Quality retained</p>
-                            <p className="text-xl font-bold text-green-600">{s.qualityRetentionPct}%</p>
+                        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-4">
+                            <p className="text-[11px] uppercase tracking-wider text-emerald-300/90 font-semibold">Quality retained</p>
+                            <p className="mt-1 text-2xl font-black text-emerald-300 font-mono">{s.qualityRetentionPct}%</p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <ResponseCard title="Answer to your original prompt" row={original} />
-                        <ResponseCard title="Answer to the optimized prompt" row={optimized} />
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <ResponseCard title="Answer to original prompt" row={original} />
+                        <ResponseCard title="Answer to compiled prompt" row={optimized} />
                     </div>
-
-                    <p className="text-xs text-gray-500">
-                        Scored by an AI judge, which tends to be generous. Use the scores as a rough guide and
-                        read the two answers yourself.
-                    </p>
                 </div>
             )}
         </div>

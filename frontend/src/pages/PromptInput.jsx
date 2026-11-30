@@ -5,7 +5,7 @@ import Spinner from '../components/Spinner';
 import ErrorBanner from '../components/ErrorBanner';
 import LoadingStages from "../components/LoadingStages";
 import { useElapsed } from '../hooks/useElapsed';
-
+import { Sparkles, Send, Wand2, Zap } from 'lucide-react';
 
 const SAMPLES = [
   {
@@ -28,7 +28,7 @@ const PROVIDERS = [
 ]
 
 export default function PromptInput() {
-    const navigate = useNavigate()          // 1. call the hook at the top of the component
+    const navigate = useNavigate()
     const [prompt, setPrompt] = useState('')
     const [provider, setProvider] = useState('groq')
     const [loading, setLoading] = useState(false)
@@ -36,11 +36,11 @@ export default function PromptInput() {
     const elapsed = useElapsed(loading)
 
     const handleSubmit = async () => {
-        if (loading || !prompt.trim()) return          // guard against double submits
+        if (loading || !prompt.trim()) return
         setLoading(true)
         setError('')
         try {
-            const result = await analyzePrompt(prompt.trim(), provider)   // send trimmed text + chosen model
+            const result = await analyzePrompt(prompt.trim(), provider)
             navigate(`/results/${result.id}`)
         } catch (err) {
             setError(getErrorMessage(err))
@@ -50,68 +50,95 @@ export default function PromptInput() {
     }
 
     return (
-        <div className="space-y-4">
-            <div className="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 p-6 ring-1 ring-indigo-100">
-                <h1 className="text-3xl font-extrabold text-gray-900">Optimize a prompt</h1>
-                <p className="mt-1 text-gray-600">
-                    Paste a raw prompt. PRISM analyzes it, rewrites it, and shows the token savings.
-                </p>
+        <div className="max-w-3xl mx-auto space-y-7 animate-fade-in">
+            {/* Luminous Hero Card with Prism Refraction */}
+            <div className="glass-hero p-7 sm:p-9 relative">
+                {/* Soft ambient refraction orbs */}
+                <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-violet-500/15 via-indigo-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-cyan-500/12 via-blue-500/8 to-transparent rounded-full blur-3xl pointer-events-none" />
+
+                <div className="relative z-10">
+                    <div className="flex items-center gap-3.5 mb-3.5">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-cyan-500/20 border border-white/20 shadow-[0_0_20px_rgba(139,92,246,0.25)]">
+                            <Wand2 className="h-5 w-5 text-violet-300" />
+                        </div>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Optimize a prompt
+                        </h1>
+                    </div>
+                    <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
+                        Paste a raw prompt. PRISM analyzes intent, strips redundancy, enriches missing context, and reveals your token savings.
+                    </p>
+                </div>
             </div>
 
-            {/* example buttons */}
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="text-sm text-gray-500">Try an example:</span>
+            {/* Example Prompts row */}
+            <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-400">
+                    Try an example:
+                </span>
                 {SAMPLES.map((s) => (
                     <button
                         key={s.label}
                         type="button"
                         disabled={loading}
                         onClick={() => setPrompt(s.text)}
-                        className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-sm text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                        className="rounded-full border border-white/12 bg-surface-card/90 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:text-white hover:border-violet-400/50 hover:bg-violet-500/15 hover:shadow-sm hover:shadow-violet-500/20 transition-all duration-200 disabled:opacity-50 active:scale-95"
                     >
                         {s.label}
                     </button>
                 ))}
             </div>
 
-            {/* model selector */}
-            <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-gray-500">Model:</span>
-                {PROVIDERS.map((p) => (
-                    <button
-                        key={p.id}
-                        type="button"
-                        disabled={loading}
-                        onClick={() => setProvider(p.id)}
-                        className={`rounded-full border px-3 py-1 text-sm font-medium disabled:opacity-50 ${
-                            provider === p.id
-                                ? 'border-indigo-600 bg-indigo-600 text-white'
-                                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-                        }`}
-                    >
-                        {p.label} <span className="opacity-70">({p.hint})</span>
-                    </button>
-                ))}
+            {/* Model Selector row */}
+            <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-400">
+                    Model:
+                </span>
+                {PROVIDERS.map((p) => {
+                    const active = provider === p.id;
+                    return (
+                        <button
+                            key={p.id}
+                            type="button"
+                            disabled={loading}
+                            onClick={() => setProvider(p.id)}
+                            className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-all duration-200 disabled:opacity-50 ${
+                                active
+                                    ? 'border border-violet-400/50 bg-gradient-to-r from-violet-600 via-indigo-600 to-violet-500 text-white shadow-md shadow-violet-500/30 font-semibold'
+                                    : 'border border-white/12 bg-surface-card/90 text-slate-300 hover:text-white hover:border-white/25 hover:bg-surface-hover'
+                            }`}
+                        >
+                            {p.label} <span className={active ? "text-violet-200" : "text-slate-400"}>({p.hint})</span>
+                        </button>
+                    );
+                })}
             </div>
 
-            <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                disabled={loading}
-                rows={8}
-                placeholder="Paste your raw prompt here…"
-                className="w-full rounded-lg border border-gray-300 p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
-            />
+            {/* Prompt Editor Card */}
+            <div className="glass p-3 sm:p-4 rounded-2xl shadow-elevated">
+                <textarea
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    disabled={loading}
+                    rows={8}
+                    placeholder="Paste your raw prompt here to compile and optimize…"
+                    className="input-dark w-full resize-none p-4 text-sm sm:text-base rounded-xl font-normal leading-relaxed"
+                />
 
-            <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500">{prompt.length} characters</span>
-                <button
-                    onClick={handleSubmit}
-                    disabled={loading || prompt.trim().length < 10}
-                    className="rounded-md bg-indigo-600 px-5 py-2 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {loading ? `Working… ${elapsed}s` : 'Analyze & Optimize'}
-                </button>
+                <div className="flex items-center justify-between mt-3 px-1 pt-1">
+                    <span className="text-xs font-mono font-medium text-slate-400">
+                        <strong className="text-slate-200">{prompt.length}</strong> characters
+                    </span>
+                    <button
+                        onClick={handleSubmit}
+                        disabled={loading || prompt.trim().length < 10}
+                        className="btn-primary px-6 py-2.5 text-sm flex items-center gap-2"
+                    >
+                        <span>{loading ? `Compiling… ${elapsed}s` : 'Analyze & Optimize'}</span>
+                        {!loading && <Send size={15} />}
+                    </button>
+                </div>
             </div>
 
             {loading && <LoadingStages />}
